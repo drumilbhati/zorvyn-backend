@@ -163,7 +163,7 @@ func main() {
 	// Swagger documentation endpoint (no auth required)
 	// Serve Swagger UI at /swagger/
 	r.PathPrefix("/swagger/").Handler(httpSwagger.Handler(
-		httpSwagger.URL("http://localhost:3000/swagger.json"),
+		httpSwagger.URL("http://54.156.143.219:3000/swagger.json"),
 		httpSwagger.DeepLinking(true),
 		httpSwagger.DocExpansion("list"),
 	))
