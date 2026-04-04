@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"encoding/json"
+	"log"
 	"net/http"
 	"strconv"
 	"time"
@@ -54,28 +55,35 @@ func (uh *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 
 	auth := middleware.GetAuthContext(r)
-	if auth == nil {
+	ilog.Printf("[USER] CreateUser: Unauthorized request")
 		ErrorResponse(w, http.StatusUnauthorized, "unauthorized")
 		return
 	}
 
 	if !auth.IsAdmin() {
+		log.Printf("[USER] CreateUser: Non-admin user %s attempted to create user", auth.UserID)
 		ErrorResponse(w, http.StatusForbidden, "admin access required")
 		return
 	}
 
 	var req CreateUserRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		log.Printf("[USER] CreateUser: Invalid request body: %v", err)
 		ErrorResponse(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
 
+	log.Printf("[USER] CreateUser: Admin %s creating user: %s (role: %s)", auth.UserID, req.Username, req.Role)
+
 	// Validate input
 	if req.Username == "" || req.Email == "" || req.Password == "" || req.Role == "" {
+		log.Printf("[USER] CreateUser: Missing required fields for user: %s", req.Username)
 		ErrorResponse(w, http.StatusBadRequest, "username, email, password, and role required")
 		return
 	}
 
+	if !ValidateUsername(req.Username) {
+		log.Printf("[USER] CreateUser: Invalid username format: %s", req.Username)
 	if !ValidateUsername(req.Username) {
 		ErrorResponse(w, http.StatusBadRequest, "username must be 3-50 characters, alphanumeric with - and _")
 		return

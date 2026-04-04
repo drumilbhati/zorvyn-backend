@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"encoding/json"
+	"log"
 	"net/http"
 	"time"
 
@@ -43,22 +44,28 @@ func (ch *CategoryHandler) CreateCategory(w http.ResponseWriter, r *http.Request
 
 	auth := middleware.GetAuthContext(r)
 	if auth == nil {
+		log.Printf("[CATEGORY] CreateCategory: Unauthorized request")
 		ErrorResponse(w, http.StatusUnauthorized, "unauthorized")
 		return
 	}
 
 	if !auth.IsAdmin() {
+		log.Printf("[CATEGORY] CreateCategory: Non-admin user %s attempted to create category", auth.UserID.String()[:8])
 		ErrorResponse(w, http.StatusForbidden, "admin access required")
 		return
 	}
 
 	var req CreateCategoryRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		log.Printf("[CATEGORY] CreateCategory: Invalid request body: %v", err)
 		ErrorResponse(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
 
+	log.Printf("[CATEGORY] CreateCategory: Admin %s creating category: %s", auth.UserID.String()[:8], req.Name)
+
 	if req.Name == "" {
+		log.Printf("[CATEGORY] CreateCategory: Missing category name")
 		ErrorResponse(w, http.StatusBadRequest, "name required")
 		return
 	}
@@ -69,6 +76,7 @@ func (ch *CategoryHandler) CreateCategory(w http.ResponseWriter, r *http.Request
 
 	created, err := ch.categoryStore.CreateCategory(ctx, category, auth.Role)
 	if err != nil {
+		log.Printf("[CATEGORY] CreateCategory: Error creating category %s: %v", req.Name, err)
 		if err == store.ErrUnauthorized {
 			ErrorResponse(w, http.StatusForbidden, "admin access required")
 		} else if err == store.ErrInvalidInput {
@@ -78,6 +86,8 @@ func (ch *CategoryHandler) CreateCategory(w http.ResponseWriter, r *http.Request
 		}
 		return
 	}
+
+	log.Printf("[CATEGORY] CreateCategory: Successfully created category %s (ID: %s)", req.Name, created.CategoryID.String()[:8])
 
 	SuccessResponse(w, http.StatusCreated, "category created", map[string]interface{}{
 		"categoryId": created.CategoryID.String(),

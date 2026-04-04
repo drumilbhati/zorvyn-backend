@@ -179,5 +179,5 @@ func main() {
 	}
 
 	log.Printf("server listening on %s", listenAddr)
-	log.Fatal(http.ListenAndServe(listenAddr, corsMiddleware(r)))
+	log.Fatal(http.ListenAndServe(listenAddr, middleware.LoggingMiddleware(corsMiddleware(r))))
 }

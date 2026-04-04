@@ -53,7 +53,7 @@ The application follows a clean, layered architecture for separation of concerns
 - **`main.go`** — Entry point, router initialization, middleware/store setup
 - **`handler/`** — HTTP request handlers, input validation, response formatting
 - **`store/`** — Business logic, database queries, RBAC enforcement
-- **`middleware/`** — Authentication, rate limiting, request interceptors
+- **`middleware/`** — Authentication, rate limiting, request logging, request interceptors
 - **`database/`** — PostgreSQL connection management
 - **`model/`** — Data structures (users, transactions, categories)
 - **`util/`** — Helper functions (password hashing, permissions)
@@ -396,11 +396,14 @@ HMACSHA256(
 
 ### Middleware Stack
 
-Every protected route applies:
+Every request applies:
 
-1. **Rate Limiting** — Per-IP token bucket (10 req/s global)
-2. **Auth Middleware** — Validates JWT, extracts claims, sets context
-3. **Handler** — Receives authenticated request with `userID` and `role`
+1. **Request Logging** — Logs method, URI, user context, IP address
+2. **CORS** — Allows cross-origin requests from any domain
+3. **Rate Limiting** — Per-IP token bucket (10 req/s global, 2 req/s on login)
+4. **Auth Middleware** — Validates JWT, extracts claims, sets context (on protected routes)
+5. **Handler** — Receives authenticated request with `userID` and `role`
+6. **Response Logging** — Logs status code and request latency
 
 ### Permission Checks
 
@@ -501,7 +504,44 @@ if callerRole != "Admin" && callerUserID != transaction.UserID {
 - Returns 200 OK or 503 Service Unavailable
 - Useful for load balancers and monitoring
 
-#### 10. **Clean Code & Minimal Dependencies**
+#### 10. **Comprehensive Request Logging**
+- **Request Logging**: All API requests logged with method, URI, user context, IP address
+- **Response Logging**: Response status codes and latency (milliseconds)
+- **Authentication Events**: Login attempts, password verification, token generation
+- **Error Tracking**: Detailed error logs with context for debugging
+- **Handler-Level Logging**: Operation-specific logs (e.g., category creation, user updates)
+- **Log Format**: Structured logs with timestamps and categorized prefixes:
+  - `[REQUEST]` — Incoming API requests
+  - `[RESPONSE]` — Outgoing responses with status and latency
+  - `[AUTH]` — Authentication events
+  - `[USER]` — User management operations
+  - `[CATEGORY]` — Category operations
+  - `[TRANSACTION]` — Transaction operations
+  - `[DASHBOARD]` — Dashboard analytics operations
+
+Example logs:
+```
+[REQUEST] POST /api/auth/login HTTP/1.1 | User: anonymous | IP: 203.0.113.0
+[AUTH] Login attempt for username: admin
+[AUTH] User found: admin (status: active)
+[AUTH] Password verified for user: admin
+[AUTH] Login successful for user: admin (role: Admin)
+[RESPONSE] POST /api/auth/login | Status: 200 | Duration: 45ms
+
+[REQUEST] POST /api/categories HTTP/1.1 | User: a1b2c3d4 (Admin) | IP: 203.0.113.0
+[CATEGORY] CreateCategory: Admin a1b2c3d4 creating category: Transport
+[CATEGORY] CreateCategory: Successfully created category Transport (ID: xyz789ab)
+[RESPONSE] POST /api/categories | Status: 201 | Duration: 28ms
+```
+
+**Benefits**:
+- **Debugging**: Identify where requests fail in the pipeline
+- **Auditing**: Track all API usage and user actions
+- **Performance Monitoring**: Latency tracking per endpoint
+- **Security**: Monitor authentication attempts and access patterns
+- **Operational Intelligence**: Understand API usage patterns
+
+#### 11. **Clean Code & Minimal Dependencies**
 - Only 6 dependencies (all production-grade):
   - `github.com/golang-jwt/jwt` — JWT signing/validation
   - `github.com/google/uuid` — UUID generation
@@ -569,6 +609,31 @@ curl http://localhost:3000/api/health
 # Use it to test all API endpoints interactively
 ```
 
+#### 8. View Application Logs
+All API activity is logged to stdout with the following format:
+```
+[REQUEST] METHOD PATH PROTOCOL | User: <user-id> | IP: <ip-address>
+[RESPONSE] METHOD PATH | Status: <status-code> | Duration: <ms>ms
+```
+
+**Example workflow**:
+```bash
+# Terminal 1: Start server (logs appear here)
+go run main.go
+
+# Terminal 2: Make a request
+curl -X POST http://localhost:3000/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"Admin@123"}'
+
+# Terminal 1 output:
+# [REQUEST] POST /api/auth/login HTTP/1.1 | User: anonymous | IP: 127.0.0.1
+# [AUTH] Login attempt for username: admin
+# [AUTH] Password verified for user: admin
+# [AUTH] Login successful for user: admin (role: Admin)
+# [RESPONSE] POST /api/auth/login | Status: 200 | Duration: 42ms
+```
+
 ---
 
 ### Docker Deployment
@@ -593,6 +658,8 @@ docker run \
 - Enable HTTPS/TLS
 - Set `PORT` environment variable for port binding
 - Monitor health endpoint with load balancer
+- **Log Management**: Redirect stdout/stderr to centralized logging system (e.g., CloudWatch, ELK Stack)
+- **Monitoring**: Set up alerts for high error rates, slow response times, failed login attempts
 
 ---
 
