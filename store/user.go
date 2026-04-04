@@ -43,9 +43,9 @@ func (us *UserStore) CreateUser(ctx context.Context, user *model.User, callerRol
 	user.UpdatedAt = time.Now()
 
 	query := `
-		INSERT INTO users (userId, username, email, passwordHash, role, status, createdAt, updatedAt)
+		INSERT INTO users (userid, username, email, passwordhash, role, status, createdat, updatedat)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-		RETURNING userId, username, email, passwordHash, role, status, createdAt, updatedAt
+		RETURNING userid, username, email, passwordhash, role, status, createdat, updatedat
 	`
 
 	row := us.db.QueryRowContext(ctx, query,
@@ -74,8 +74,8 @@ func (us *UserStore) GetUserByID(ctx context.Context, userID uuid.UUID, callerID
 	}
 
 	query := `
-		SELECT userId, username, email, passwordHash, role, status, createdAt, updatedAt
-		FROM users WHERE userId = $1
+		SELECT userid, username, email, passwordhash, role, status, createdat, updatedat
+		FROM users WHERE userid = $1
 	`
 
 	row := us.db.QueryRowContext(ctx, query, userID)
@@ -128,9 +128,9 @@ func (us *UserStore) ListUsers(ctx context.Context, callerRole string, limit, of
 	}
 
 	query := `
-		SELECT userId, username, email, passwordHash, role, status, createdAt, updatedAt
+		SELECT userid, username, email, passwordhash, role, status, createdat, updatedat
 		FROM users
-		ORDER BY createdAt DESC
+		ORDER BY createdat DESC
 		LIMIT $1 OFFSET $2
 	`
 
@@ -190,7 +190,7 @@ func (us *UserStore) UpdateUser(ctx context.Context, userID uuid.UUID, callerRol
 		}
 	}
 
-	updates["updatedAt"] = time.Now()
+	updates["updatedat"] = time.Now()
 
 	// Build dynamic UPDATE query
 	query := `UPDATE users SET `
@@ -198,7 +198,7 @@ func (us *UserStore) UpdateUser(ctx context.Context, userID uuid.UUID, callerRol
 	i := 1
 
 	for field, value := range updates {
-		if field == "updatedAt" {
+		if field == "updatedat" {
 			continue
 		}
 		if len(args) > 0 {
@@ -209,7 +209,7 @@ func (us *UserStore) UpdateUser(ctx context.Context, userID uuid.UUID, callerRol
 		i++
 	}
 
-	query += ", updatedAt = $" + fmt.Sprintf("%d", i) + " WHERE userId = $" + fmt.Sprintf("%d", i+1) + " RETURNING userId, username, email, passwordHash, role, status, createdAt, updatedAt"
+	query += ", updatedat = $" + fmt.Sprintf("%d", i) + " WHERE userid = $" + fmt.Sprintf("%d", i+1) + " RETURNING userid, username, email, passwordhash, role, status, createdat, updatedat"
 	args = append(args, updates["updatedAt"], userID)
 
 	row := us.db.QueryRowContext(ctx, query, args...)
@@ -235,7 +235,7 @@ func (us *UserStore) DeleteUser(ctx context.Context, userID uuid.UUID, callerRol
 		return ErrUnauthorized
 	}
 
-	query := `UPDATE users SET status = $1, updatedAt = $2 WHERE userId = $3`
+	query := `UPDATE users SET status = $1, updatedat = $2 WHERE userid = $3`
 
 	result, err := us.db.ExecContext(ctx, query, "inactive", time.Now(), userID)
 	if err != nil {

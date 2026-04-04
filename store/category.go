@@ -33,9 +33,9 @@ func (cs *CategoryStore) CreateCategory(ctx context.Context, category *model.Cat
 	category.UpdatedAt = time.Now()
 
 	query := `
-		INSERT INTO categories (categoryId, name, createdAt, updatedAt)
+		INSERT INTO categories (categoryid, name, createdat, updatedat)
 		VALUES ($1, $2, $3, $4)
-		RETURNING categoryId, name, createdAt, updatedAt
+		RETURNING categoryid, name, createdat, updatedat
 	`
 
 	row := cs.db.QueryRowContext(ctx, query, category.CategoryID, category.Name, category.CreatedAt, category.UpdatedAt)
@@ -52,8 +52,8 @@ func (cs *CategoryStore) CreateCategory(ctx context.Context, category *model.Cat
 // GetCategoryByID retrieves a category by ID
 func (cs *CategoryStore) GetCategoryByID(ctx context.Context, categoryID uuid.UUID) (*model.Category, error) {
 	query := `
-		SELECT categoryId, name, createdAt, updatedAt
-		FROM categories WHERE categoryId = $1
+		SELECT categoryid, name, createdat, updatedat
+		FROM categories WHERE categoryid = $1
 	`
 
 	row := cs.db.QueryRowContext(ctx, query, categoryID)
@@ -73,7 +73,7 @@ func (cs *CategoryStore) GetCategoryByID(ctx context.Context, categoryID uuid.UU
 // ListCategories retrieves all categories
 func (cs *CategoryStore) ListCategories(ctx context.Context) ([]*model.Category, error) {
 	query := `
-		SELECT categoryId, name, createdAt, updatedAt
+		SELECT categoryid, name, createdat, updatedat
 		FROM categories
 		ORDER BY createdAt DESC
 	`
@@ -103,7 +103,7 @@ func (cs *CategoryStore) DeleteCategory(ctx context.Context, categoryID uuid.UUI
 		return ErrUnauthorized
 	}
 
-	query := `DELETE FROM categories WHERE categoryId = $1`
+	query := `DELETE FROM categories WHERE categoryid = $1`
 
 	result, err := cs.db.ExecContext(ctx, query, categoryID)
 	if err != nil {
