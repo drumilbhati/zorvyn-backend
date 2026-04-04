@@ -85,7 +85,6 @@ func (uh *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 
 	if !ValidateUsername(req.Username) {
 		log.Printf("[USER] CreateUser: Invalid username format: %s", req.Username)
-	if !ValidateUsername(req.Username) {
 		ErrorResponse(w, http.StatusBadRequest, "username must be 3-50 characters, alphanumeric with - and _")
 		return
 	}
