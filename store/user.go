@@ -210,7 +210,7 @@ func (us *UserStore) UpdateUser(ctx context.Context, userID uuid.UUID, callerRol
 	}
 
 	query += ", updatedat = $" + fmt.Sprintf("%d", i) + " WHERE userid = $" + fmt.Sprintf("%d", i+1) + " RETURNING userid, username, email, passwordhash, role, status, createdat, updatedat"
-	args = append(args, updates["updatedAt"], userID)
+	args = append(args, updates["updatedat"], userID)
 
 	row := us.db.QueryRowContext(ctx, query, args...)
 

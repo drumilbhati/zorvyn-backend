@@ -84,13 +84,13 @@ func (ds *DashboardStore) GetCategorySummary(ctx context.Context, userID uuid.UU
 
 	query := `
 		SELECT
-			c.category_id,
+			c.categoryid,
 			c.name,
 			COALESCE(SUM(t.amount), 0) AS total,
-			COUNT(t.transaction_id) AS count
+			COUNT(t.transactionid) AS count
 		FROM categories c
 		LEFT JOIN transactions t ON c.categoryid = t.categoryid AND t.userid = $1
-		GROUP BY c.category_id, c.name
+		GROUP BY c.categoryid, c.name
 		ORDER BY total DESC
 		LIMIT $2 OFFSET $3
 	`
@@ -125,16 +125,16 @@ func (ds *DashboardStore) GetRecentActivity(ctx context.Context, userID uuid.UUI
 
 	query := `
 		SELECT
-			t.transaction_id,
+			t.transactionid,
 			t.amount,
-			t.type,
+			t.transactiontype,
 			c.name,
 			t.description,
-			t.transaction_date
+			t.transactiondate
 		FROM transactions t
-		LEFT JOIN categories c ON t.category_id = c.category_id
-		WHERE t.user_id = $1
-		ORDER BY t.transaction_date DESC
+		LEFT JOIN categories c ON t.categoryid = c.categoryid
+		WHERE t.userid = $1
+		ORDER BY t.transactiondate DESC
 		LIMIT $2 OFFSET $3
 	`
 
@@ -160,12 +160,12 @@ func (ds *DashboardStore) GetRecentActivity(ctx context.Context, userID uuid.UUI
 func (ds *DashboardStore) GetMonthlyTrend(ctx context.Context, userID uuid.UUID, months int) ([]TrendData, error) {
 	query := `
 		SELECT
-			TO_CHAR(DATE_TRUNC('month', t.transaction_date), 'YYYY-MM') AS period,
-			COALESCE(SUM(CASE WHEN t.type = 'Income' THEN t.amount ELSE 0 END), 0) AS income,
-			COALESCE(SUM(CASE WHEN t.type = 'Expense' THEN t.amount ELSE 0 END), 0) AS expense
+			TO_CHAR(DATE_TRUNC('month', t.transactiondate), 'YYYY-MM') AS period,
+			COALESCE(SUM(CASE WHEN t.transactiontype = 'Income' THEN t.amount ELSE 0 END), 0) AS income,
+			COALESCE(SUM(CASE WHEN t.transactiontype = 'Expense' THEN t.amount ELSE 0 END), 0) AS expense
 		FROM transactions t
-		WHERE t.user_id = $1
-			AND t.transaction_date >= CURRENT_DATE - INTERVAL '1 month' * $2
+		WHERE t.userid = $1
+			AND t.transactiondate >= CURRENT_DATE - INTERVAL '1 month' * $2
 		GROUP BY DATE_TRUNC('month', t.transaction_date)
 		ORDER BY period ASC
 	`
@@ -196,12 +196,12 @@ func (ds *DashboardStore) GetMonthlyTrend(ctx context.Context, userID uuid.UUID,
 func (ds *DashboardStore) GetWeeklyTrend(ctx context.Context, userID uuid.UUID, weeks int) ([]TrendData, error) {
 	query := `
 		SELECT
-			TO_CHAR(DATE_TRUNC('week', t.transaction_date), 'YYYY-MM-DD') AS period,
-			COALESCE(SUM(CASE WHEN t.type = 'Income' THEN t.amount ELSE 0 END), 0) AS income,
-			COALESCE(SUM(CASE WHEN t.type = 'Expense' THEN t.amount ELSE 0 END), 0) AS expense
+			TO_CHAR(DATE_TRUNC('week', t.transactiondate), 'YYYY-MM-DD') AS period,
+			COALESCE(SUM(CASE WHEN t.transactiontype = 'Income' THEN t.amount ELSE 0 END), 0) AS income,
+			COALESCE(SUM(CASE WHEN t.transactiontype = 'Expense' THEN t.amount ELSE 0 END), 0) AS expense
 		FROM transactions t
-		WHERE t.user_id = $1
-			AND t.transaction_date >= CURRENT_DATE - INTERVAL '1 week' * $2
+		WHERE t.userid = $1
+			AND t.transactiondate >= CURRENT_DATE - INTERVAL '1 week' * $2
 		GROUP BY DATE_TRUNC('week', t.transaction_date)
 		ORDER BY period ASC
 	`

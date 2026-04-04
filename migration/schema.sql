@@ -15,37 +15,37 @@ BEGIN
 END$$;
 
 CREATE TABLE IF NOT EXISTS users (
-    "userId" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    userid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     username VARCHAR(255) NOT NULL UNIQUE,
     email VARCHAR(255) NOT NULL UNIQUE,
-    "passwordHash" VARCHAR(255) NOT NULL,
+    passwordhash VARCHAR(255) NOT NULL,
     role user_role NOT NULL,
     status VARCHAR(50) NOT NULL,
-    "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP
+    createdat TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updatedat TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS categories (
-    "categoryId" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    categoryid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name VARCHAR(255) NOT NULL,
-    "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP
+    createdat TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updatedat TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS transactions (
-    "transactionId" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    "userId" UUID NOT NULL REFERENCES users("userId"),
+    transactionid UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    userid UUID NOT NULL REFERENCES users(userid),
     amount DECIMAL(10, 2) NOT NULL,
     currency VARCHAR(10) NOT NULL,
-    "transactionType" transaction_type NOT NULL,
-    "categoryId" UUID REFERENCES categories("categoryId"),
-    "transactionDate" TIMESTAMP NOT NULL,
+    transactiontype transaction_type NOT NULL,
+    categoryid UUID REFERENCES categories(categoryid),
+    transactiondate TIMESTAMP NOT NULL,
     description TEXT,
-    "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP
+    createdat TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updatedat TIMESTAMP
 );
 
 -- Create indexes for better query performance
-CREATE INDEX idx_transactions_userId ON transactions("userId");
-CREATE INDEX idx_transactions_categoryId ON transactions("categoryId");
-CREATE INDEX idx_transactions_date ON transactions("transactionDate");
+CREATE INDEX idx_transactions_userid ON transactions(userid);
+CREATE INDEX idx_transactions_categoryid ON transactions(categoryid);
+CREATE INDEX idx_transactions_date ON transactions(transactiondate);

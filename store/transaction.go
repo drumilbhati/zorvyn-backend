@@ -87,9 +87,9 @@ func (ts *TransactionStore) ListUserTransactions(ctx context.Context, userID uui
 	}
 
 	query := `
-		SELECT transactionId, userId, amount, currency, transactionType, categoryId, transactionDate, description, createdAt, updatedAt
-		FROM transactions WHERE userId = $1
-		ORDER BY transactionDate DESC
+		SELECT transactionid, userid, amount, currency, transactiontype, categoryid, transactiondate, description, createdat, updatedat
+		FROM transactions WHERE userid = $1
+		ORDER BY transactiondate DESC
 		LIMIT $2 OFFSET $3
 	`
 
@@ -250,9 +250,9 @@ func (ts *TransactionStore) UpdateTransaction(ctx context.Context, transactionID
 
 	query := `
 		UPDATE transactions 
-		SET amount = $1, description = $2, categoryId = $3, updatedAt = $4
-		WHERE transactionId = $5
-		RETURNING transactionId, userId, amount, currency, transactionType, categoryId, transactionDate, description, createdAt, updatedAt
+		SET amount = $1, description = $2, categoryid = $3, updatedat = $4
+		WHERE transactionid = $5
+		RETURNING transactionid, userid, amount, currency, transactiontype, categoryid, transactiondate, description, createdat, updatedat
 	`
 
 	row := ts.db.QueryRowContext(ctx, query, current.Amount, current.Description, current.CategoryID, current.UpdatedAt, transactionID)
@@ -271,7 +271,7 @@ func (ts *TransactionStore) UpdateTransaction(ctx context.Context, transactionID
 
 // DeleteTransaction deletes a transaction
 func (ts *TransactionStore) DeleteTransaction(ctx context.Context, transactionID uuid.UUID) error {
-	query := `DELETE FROM transactions WHERE transactionId = $1`
+	query := `DELETE FROM transactions WHERE transactionid = $1`
 
 	result, err := ts.db.ExecContext(ctx, query, transactionID)
 	if err != nil {
