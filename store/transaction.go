@@ -37,9 +37,9 @@ func (ts *TransactionStore) CreateTransaction(ctx context.Context, txn *model.Tr
 	txn.UpdatedAt = time.Now()
 
 	query := `
-		INSERT INTO transactions (transactionId, userId, amount, currency, transactionType, categoryId, transactionDate, description, createdAt, updatedAt)
+		INSERT INTO transactions (transactionid, userid, amount, currency, transactiontype, categoryid, transactiondate, description, createdat, updatedat)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-		RETURNING transactionId, userId, amount, currency, transactionType, categoryId, transactionDate, description, createdAt, updatedAt
+		RETURNING transactionid, userid, amount, currency, transactiontype, categoryid, transactiondate, description, createdat, updatedat
 	`
 
 	row := ts.db.QueryRowContext(ctx, query,
@@ -58,8 +58,8 @@ func (ts *TransactionStore) CreateTransaction(ctx context.Context, txn *model.Tr
 // GetTransactionByID retrieves a transaction by ID
 func (ts *TransactionStore) GetTransactionByID(ctx context.Context, transactionID uuid.UUID) (*model.Transaction, error) {
 	query := `
-		SELECT transactionId, userId, amount, currency, transactionType, categoryId, transactionDate, description, createdAt, updatedAt
-		FROM transactions WHERE transactionId = $1
+		SELECT transactionid, userid, amount, currency, transactiontype, categoryid, transactiondate, description, createdat, updatedat
+		FROM transactions WHERE transactionid = $1
 	`
 
 	row := ts.db.QueryRowContext(ctx, query, transactionID)
@@ -79,7 +79,7 @@ func (ts *TransactionStore) GetTransactionByID(ctx context.Context, transactionI
 // ListUserTransactions retrieves all transactions for a user with pagination
 func (ts *TransactionStore) ListUserTransactions(ctx context.Context, userID uuid.UUID, limit, offset int) ([]*model.Transaction, int, error) {
 	// Get total count
-	countQuery := `SELECT COUNT(*) FROM transactions WHERE userId = $1`
+	countQuery := `SELECT COUNT(*) FROM transactions WHERE userid = $1`
 	var total int
 	err := ts.db.QueryRowContext(ctx, countQuery, userID).Scan(&total)
 	if err != nil {
@@ -119,7 +119,7 @@ func (ts *TransactionStore) ListUserTransactionsByType(ctx context.Context, user
 	}
 
 	// Get total count
-	countQuery := `SELECT COUNT(*) FROM transactions WHERE userId = $1 AND transactionType = $2`
+	countQuery := `SELECT COUNT(*) FROM transactions WHERE userid = $1 AND transactiontype = $2`
 	var total int
 	err := ts.db.QueryRowContext(ctx, countQuery, userID, txnType).Scan(&total)
 	if err != nil {
@@ -127,8 +127,8 @@ func (ts *TransactionStore) ListUserTransactionsByType(ctx context.Context, user
 	}
 
 	query := `
-		SELECT transactionId, userId, amount, currency, transactionType, categoryId, transactionDate, description, createdAt, updatedAt
-		FROM transactions WHERE userId = $1 AND transactionType = $2
+		SELECT transactionid, userid, amount, currency, transactiontype, categoryid, transactiondate, description, createdat, updatedat
+		FROM transactions WHERE userid = $1 AND transactiontype = $2
 		ORDER BY transactionDate DESC
 		LIMIT $3 OFFSET $4
 	`
@@ -155,7 +155,7 @@ func (ts *TransactionStore) ListUserTransactionsByType(ctx context.Context, user
 // ListUserTransactionsByCategory retrieves transactions filtered by category with pagination
 func (ts *TransactionStore) ListUserTransactionsByCategory(ctx context.Context, userID uuid.UUID, categoryID uuid.UUID, limit, offset int) ([]*model.Transaction, int, error) {
 	// Get total count
-	countQuery := `SELECT COUNT(*) FROM transactions WHERE userId = $1 AND categoryId = $2`
+	countQuery := `SELECT COUNT(*) FROM transactions WHERE userid = $1 AND categoryid = $2`
 	var total int
 	err := ts.db.QueryRowContext(ctx, countQuery, userID, categoryID).Scan(&total)
 	if err != nil {
@@ -163,8 +163,8 @@ func (ts *TransactionStore) ListUserTransactionsByCategory(ctx context.Context, 
 	}
 
 	query := `
-		SELECT transactionId, userId, amount, currency, transactionType, categoryId, transactionDate, description, createdAt, updatedAt
-		FROM transactions WHERE userId = $1 AND categoryId = $2
+		SELECT transactionid, userid, amount, currency, transactiontype, categoryid, transactiondate, description, createdat, updatedat
+		FROM transactions WHERE userid = $1 AND categoryid = $2
 		ORDER BY transactionDate DESC
 		LIMIT $3 OFFSET $4
 	`
@@ -191,7 +191,7 @@ func (ts *TransactionStore) ListUserTransactionsByCategory(ctx context.Context, 
 // ListUserTransactionsByDateRange retrieves transactions within a date range with pagination
 func (ts *TransactionStore) ListUserTransactionsByDateRange(ctx context.Context, userID uuid.UUID, startDate, endDate time.Time, limit, offset int) ([]*model.Transaction, int, error) {
 	// Get total count
-	countQuery := `SELECT COUNT(*) FROM transactions WHERE userId = $1 AND transactionDate >= $2 AND transactionDate <= $3`
+	countQuery := `SELECT COUNT(*) FROM transactions WHERE userid = $1 AND transactiondate >= $2 AND transactiondate <= $3`
 	var total int
 	err := ts.db.QueryRowContext(ctx, countQuery, userID, startDate, endDate).Scan(&total)
 	if err != nil {
@@ -199,8 +199,8 @@ func (ts *TransactionStore) ListUserTransactionsByDateRange(ctx context.Context,
 	}
 
 	query := `
-		SELECT transactionId, userId, amount, currency, transactionType, categoryId, transactionDate, description, createdAt, updatedAt
-		FROM transactions WHERE userId = $1 AND transactionDate >= $2 AND transactionDate <= $3
+		SELECT transactionid, userid, amount, currency, transactiontype, categoryid, transactiondate, description, createdat, updatedat
+		FROM transactions WHERE userid = $1 AND transactiondate >= $2 AND transactiondate <= $3
 		ORDER BY transactionDate DESC
 		LIMIT $4 OFFSET $5
 	`

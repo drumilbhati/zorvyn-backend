@@ -95,7 +95,7 @@ func (us *UserStore) GetUserByID(ctx context.Context, userID uuid.UUID, callerID
 // GetUserByUsername retrieves a user by username (for login)
 func (us *UserStore) GetUserByUsername(ctx context.Context, username string) (*model.User, error) {
 	query := `
-		SELECT userId, username, email, passwordHash, role, status, createdAt, updatedAt
+		SELECT userid, username, email, passwordhash, role, status, createdat, updatedat
 		FROM users WHERE username = $1
 	`
 

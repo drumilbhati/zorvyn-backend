@@ -75,7 +75,7 @@ func (cs *CategoryStore) ListCategories(ctx context.Context) ([]*model.Category,
 	query := `
 		SELECT categoryid, name, createdat, updatedat
 		FROM categories
-		ORDER BY createdAt DESC
+		ORDER BY createdat DESC
 	`
 
 	rows, err := cs.db.QueryContext(ctx, query)

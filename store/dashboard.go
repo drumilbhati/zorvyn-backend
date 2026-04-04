@@ -51,10 +51,10 @@ func (ds *DashboardStore) GetSummary(ctx context.Context, userID uuid.UUID) (*Su
 
 	query := `
 		SELECT
-			COALESCE(SUM(CASE WHEN type = 'Income' THEN amount ELSE 0 END), 0) AS total_income,
-			COALESCE(SUM(CASE WHEN type = 'Expense' THEN amount ELSE 0 END), 0) AS total_expense
+			COALESCE(SUM(CASE WHEN transactiontype = 'Income' THEN amount ELSE 0 END), 0) AS total_income,
+			COALESCE(SUM(CASE WHEN transactiontype = 'Expense' THEN amount ELSE 0 END), 0) AS total_expense
 		FROM transactions
-		WHERE user_id = $1
+		WHERE userid = $1
 	`
 
 	err := ds.db.QueryRowContext(ctx, query, userID).Scan(
@@ -89,7 +89,7 @@ func (ds *DashboardStore) GetCategorySummary(ctx context.Context, userID uuid.UU
 			COALESCE(SUM(t.amount), 0) AS total,
 			COUNT(t.transaction_id) AS count
 		FROM categories c
-		LEFT JOIN transactions t ON c.category_id = t.category_id AND t.user_id = $1
+		LEFT JOIN transactions t ON c.categoryid = t.categoryid AND t.userid = $1
 		GROUP BY c.category_id, c.name
 		ORDER BY total DESC
 		LIMIT $2 OFFSET $3
@@ -116,7 +116,7 @@ func (ds *DashboardStore) GetCategorySummary(ctx context.Context, userID uuid.UU
 // GetRecentActivity returns latest transactions with pagination
 func (ds *DashboardStore) GetRecentActivity(ctx context.Context, userID uuid.UUID, limit, offset int) ([]RecentActivity, int, error) {
 	// Get total count
-	countQuery := `SELECT COUNT(*) FROM transactions WHERE user_id = $1`
+	countQuery := `SELECT COUNT(*) FROM transactions WHERE userid = $1`
 	var total int
 	err := ds.db.QueryRowContext(ctx, countQuery, userID).Scan(&total)
 	if err != nil {
