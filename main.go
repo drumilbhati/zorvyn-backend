@@ -25,7 +25,7 @@ import (
 // @contact.name Drumil Bhati
 // @contact.email drumilbhati5@gmail.com
 // @license.name MIT
-// @host localhost:3000
+// @host 54.156.143.219:3000
 // @BasePath /api
 // @schemes http https
 // @securityDefinitions.apiKey BearerAuth
@@ -58,6 +58,21 @@ func healthHandler(db *sql.DB) http.HandlerFunc {
 		w.WriteHeader(statusCode)
 		_ = json.NewEncoder(w).Encode(response)
 	}
+}
+
+func corsMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
 }
 
 func main() {
@@ -164,5 +179,5 @@ func main() {
 	}
 
 	log.Printf("server listening on %s", listenAddr)
-	log.Fatal(http.ListenAndServe(listenAddr, r))
+	log.Fatal(http.ListenAndServe(listenAddr, corsMiddleware(r)))
 }
