@@ -107,6 +107,8 @@ func (us *UserStore) GetUserByUsername(ctx context.Context, username string) (*m
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrUserNotFound
 		}
+		// Debug: print the actual error
+		fmt.Println("GetUserByUsername error for user:", username, "Error:", err)
 		return nil, err
 	}
 
