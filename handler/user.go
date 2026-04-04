@@ -37,7 +37,18 @@ type UpdateUserRequest struct {
 	Status   *string `json:"status,omitempty"`
 }
 
-// CreateUser creates a new user (admin only)
+// CreateUser godoc
+// @Summary Create a new user
+// @Description Create a new user account (admin only)
+// @Tags users
+// @Accept json
+// @Produce json
+// @Security Bearer
+// @Param request body CreateUserRequest true "User details"
+// @Success 201 {object} model.User
+// @Failure 400 {object} Response
+// @Failure 403 {object} Response
+// @Router /users [post]
 func (uh *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -119,7 +130,16 @@ func (uh *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// GetUser retrieves a user by ID (admin or self)
+// GetUser godoc
+// @Summary Get user by ID
+// @Description Get a specific user (admin only)
+// @Tags users
+// @Security Bearer
+// @Param id path string true "User ID"
+// @Success 200 {object} model.User
+// @Failure 404 {object} Response
+// @Failure 403 {object} Response
+// @Router /users/{id} [get]
 func (uh *UserHandler) GetUser(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -160,7 +180,16 @@ func (uh *UserHandler) GetUser(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// ListUsers retrieves all users with pagination (admin only)
+// ListUsers godoc
+// @Summary List all users
+// @Description Get paginated list of all users (admin only)
+// @Tags users
+// @Security Bearer
+// @Param limit query int false "Items per page (default 10, max 100)"
+// @Param offset query int false "Pagination offset (default 0)"
+// @Success 200 {object} PaginatedResponse
+// @Failure 403 {object} Response
+// @Router /users [get]
 func (uh *UserHandler) ListUsers(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -216,7 +245,19 @@ func (uh *UserHandler) ListUsers(w http.ResponseWriter, r *http.Request) {
 	SuccessResponse(w, http.StatusOK, "users retrieved", NewPaginatedResponse(response, total, limit, offset))
 }
 
-// UpdateUser updates a user (admin only)
+// UpdateUser godoc
+// @Summary Update a user
+// @Description Update user details (admin only)
+// @Tags users
+// @Accept json
+// @Produce json
+// @Security Bearer
+// @Param id path string true "User ID"
+// @Param request body UpdateUserRequest true "Updated user details"
+// @Success 200 {object} model.User
+// @Failure 400 {object} Response
+// @Failure 403 {object} Response
+// @Router /users/{id} [put]
 func (uh *UserHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -306,7 +347,16 @@ func (uh *UserHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// DeleteUser deletes a user (admin only)
+// DeleteUser godoc
+// @Summary Delete a user
+// @Description Delete a user by ID (admin only)
+// @Tags users
+// @Security Bearer
+// @Param id path string true "User ID"
+// @Success 204
+// @Failure 403 {object} Response
+// @Failure 404 {object} Response
+// @Router /users/{id} [delete]
 func (uh *UserHandler) DeleteUser(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()

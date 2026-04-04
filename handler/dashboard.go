@@ -20,7 +20,15 @@ func NewDashboardHandler(dashboardStore *store.DashboardStore) *DashboardHandler
 	return &DashboardHandler{dashboardStore: dashboardStore}
 }
 
-// GetOverview returns summary (total income, expense, balance)
+// GetOverview godoc
+// @Summary Get dashboard overview
+// @Description Get total income, expense, and net balance
+// @Tags dashboard
+// @Security Bearer
+// @Param userId path string true "User ID"
+// @Success 200 {object} map[string]interface{}
+// @Failure 404 {object} Response
+// @Router /users/{userId}/dashboard/overview [get]
 func (dh *DashboardHandler) GetOverview(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -53,7 +61,16 @@ func (dh *DashboardHandler) GetOverview(w http.ResponseWriter, r *http.Request) 
 	SuccessResponse(w, http.StatusOK, "overview retrieved", summary)
 }
 
-// GetCategorySummary returns totals by category with pagination
+// GetCategorySummary godoc
+// @Summary Get category spending summary
+// @Description Get breakdown of spending by category
+// @Tags dashboard
+// @Security Bearer
+// @Param userId path string true "User ID"
+// @Param limit query int false "Items per page (default 10, max 100)"
+// @Param offset query int false "Pagination offset (default 0)"
+// @Success 200 {object} PaginatedResponse
+// @Router /users/{userId}/dashboard/category-summary [get]
 func (dh *DashboardHandler) GetCategorySummary(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -100,7 +117,16 @@ func (dh *DashboardHandler) GetCategorySummary(w http.ResponseWriter, r *http.Re
 	SuccessResponse(w, http.StatusOK, "category summary retrieved", NewPaginatedResponse(summaries, total, limit, offset))
 }
 
-// GetRecentActivity returns latest transactions with pagination
+// GetRecentActivity godoc
+// @Summary Get recent transactions
+// @Description Get latest transactions in chronological order
+// @Tags dashboard
+// @Security Bearer
+// @Param userId path string true "User ID"
+// @Param limit query int false "Items per page (default 10, max 100)"
+// @Param offset query int false "Pagination offset (default 0)"
+// @Success 200 {object} PaginatedResponse
+// @Router /users/{userId}/dashboard/recent-activity [get]
 func (dh *DashboardHandler) GetRecentActivity(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -147,7 +173,14 @@ func (dh *DashboardHandler) GetRecentActivity(w http.ResponseWriter, r *http.Req
 	SuccessResponse(w, http.StatusOK, "recent activity retrieved", NewPaginatedResponse(activities, total, limit, offset))
 }
 
-// GetMonthlyTrend returns monthly trend data
+// GetMonthlyTrend godoc
+// @Summary Get monthly income/expense trend
+// @Description Get income and expense breakdown by month (last 12 months)
+// @Tags dashboard
+// @Security Bearer
+// @Param userId path string true "User ID"
+// @Success 200 {object} map[string]interface{}
+// @Router /users/{userId}/dashboard/monthly-trend [get]
 func (dh *DashboardHandler) GetMonthlyTrend(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -187,7 +220,14 @@ func (dh *DashboardHandler) GetMonthlyTrend(w http.ResponseWriter, r *http.Reque
 	SuccessResponse(w, http.StatusOK, "monthly trend retrieved", trends)
 }
 
-// GetWeeklyTrend returns weekly trend data
+// GetWeeklyTrend godoc
+// @Summary Get weekly income/expense trend
+// @Description Get income and expense breakdown by week (last 12 weeks)
+// @Tags dashboard
+// @Security Bearer
+// @Param userId path string true "User ID"
+// @Success 200 {object} map[string]interface{}
+// @Router /users/{userId}/dashboard/weekly-trend [get]
 func (dh *DashboardHandler) GetWeeklyTrend(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()

@@ -562,6 +562,13 @@ Server starts on `http://localhost:3000`
 curl http://localhost:3000/api/health
 ```
 
+#### 7. View API Documentation
+```bash
+# Swagger UI will be available at:
+# http://localhost:3000/swagger/index.html
+# Use it to test all API endpoints interactively
+```
+
 ---
 
 ### Docker Deployment
@@ -742,11 +749,18 @@ docker-compose logs -f
 docker-compose down
 ```
 
-## API Documentation
+## 📖 API Documentation
 
-### Authentication
+### Swagger UI 
+- **Swagger Interface**: [http://localhost:3000/swagger/index.html](http://localhost:3000/swagger/index.html)
+- **OpenAPI Spec**: [http://localhost:3000/swagger.json](http://localhost:3000/swagger.json)
+- **Interactive Testing**: Swagger UI provides a full API testing interface with request/response examples
 
-#### Login
+### API Reference
+
+#### Authentication
+
+##### Login
 ```http
 POST /api/auth/login
 Content-Type: application/json

@@ -32,7 +32,17 @@ type LoginResponse struct {
 	User      map[string]interface{} `json:"user"`
 }
 
-// Login handles user login and JWT token generation
+// Login godoc
+// @Summary User login
+// @Description Authenticate user and return JWT token
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param request body LoginRequest true "Login credentials"
+// @Success 200 {object} LoginResponse
+// @Failure 400 {object} Response
+// @Failure 401 {object} Response
+// @Router /auth/login [post]
 func (ah *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()

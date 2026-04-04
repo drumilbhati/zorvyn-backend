@@ -25,7 +25,18 @@ type CreateCategoryRequest struct {
 	Name string `json:"name"`
 }
 
-// CreateCategory creates a new category (admin only)
+// CreateCategory godoc
+// @Summary Create a new category
+// @Description Create a new expense category (admin only)
+// @Tags categories
+// @Accept json
+// @Produce json
+// @Security Bearer
+// @Param request body CreateCategoryRequest true "Category details"
+// @Success 201 {object} model.Category
+// @Failure 400 {object} Response
+// @Failure 403 {object} Response
+// @Router /categories [post]
 func (ch *CategoryHandler) CreateCategory(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -76,7 +87,15 @@ func (ch *CategoryHandler) CreateCategory(w http.ResponseWriter, r *http.Request
 	})
 }
 
-// GetCategory retrieves a category by ID (all roles)
+// GetCategory godoc
+// @Summary Get a category
+// @Description Get a specific category by ID
+// @Tags categories
+// @Security Bearer
+// @Param id path string true "Category ID"
+// @Success 200 {object} model.Category
+// @Failure 404 {object} Response
+// @Router /categories/{id} [get]
 func (ch *CategoryHandler) GetCategory(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -112,7 +131,15 @@ func (ch *CategoryHandler) GetCategory(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// ListCategories retrieves all categories (all roles)
+// ListCategories godoc
+// @Summary List all categories
+// @Description Get list of all categories with pagination
+// @Tags categories
+// @Security Bearer
+// @Param limit query int false "Items per page (default 10, max 100)"
+// @Param offset query int false "Pagination offset (default 0)"
+// @Success 200 {object} PaginatedResponse
+// @Router /categories [get]
 func (ch *CategoryHandler) ListCategories(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -142,6 +169,16 @@ func (ch *CategoryHandler) ListCategories(w http.ResponseWriter, r *http.Request
 	SuccessResponse(w, http.StatusOK, "categories retrieved", response)
 }
 
+// DeleteCategory godoc
+// @Summary Delete a category
+// @Description Delete a category by ID (admin only)
+// @Tags categories
+// @Security Bearer
+// @Param id path string true "Category ID"
+// @Success 204
+// @Failure 403 {object} Response
+// @Failure 404 {object} Response
+// @Router /categories/{id} [delete]
 func (ch *CategoryHandler) DeleteCategory(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -178,5 +215,3 @@ func (ch *CategoryHandler) DeleteCategory(w http.ResponseWriter, r *http.Request
 
 	SuccessResponse(w, http.StatusOK, "category deleted", nil)
 }
-
-

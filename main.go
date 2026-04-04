@@ -10,11 +10,28 @@ import (
 	"time"
 
 	appdb "github.com/drumilbhati/zorvyn-backend/database"
+	_ "github.com/drumilbhati/zorvyn-backend/docs"
 	"github.com/drumilbhati/zorvyn-backend/handler"
 	"github.com/drumilbhati/zorvyn-backend/middleware"
 	"github.com/drumilbhati/zorvyn-backend/store"
 	"github.com/gorilla/mux"
+	httpSwagger "github.com/swaggo/http-swagger/v2"
 )
+
+// @title Zorvyn Backend API
+// @version 1.0
+// @description Secure finance dashboard backend with role-based access control
+// @termsOfService http://swagger.io/terms/
+// @contact.name Drumil Bhati
+// @contact.email drumilbhati5@gmail.com
+// @license.name MIT
+// @host localhost:3000
+// @BasePath /api
+// @schemes http https
+// @securityDefinitions.apiKey BearerAuth
+// @in header
+// @name Authorization
+// @description Enter JWT token in format: Bearer <your_token>
 
 const port = ":3000"
 
@@ -127,6 +144,19 @@ func main() {
 	dashboardRouter.HandleFunc("/recent-activity", dashboardHandler.GetRecentActivity).Methods(http.MethodGet)
 	dashboardRouter.HandleFunc("/monthly-trend", dashboardHandler.GetMonthlyTrend).Methods(http.MethodGet)
 	dashboardRouter.HandleFunc("/weekly-trend", dashboardHandler.GetWeeklyTrend).Methods(http.MethodGet)
+
+	// Swagger documentation endpoint (no auth required)
+	// Serve Swagger UI at /swagger/
+	r.PathPrefix("/swagger/").Handler(httpSwagger.Handler(
+		httpSwagger.URL("http://localhost:3000/swagger.json"),
+		httpSwagger.DeepLinking(true),
+		httpSwagger.DocExpansion("list"),
+	))
+	// Static swagger.json file
+	r.HandleFunc("/swagger.json", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		http.ServeFile(w, r, "./docs/swagger.json")
+	})
 
 	listenAddr := os.Getenv("PORT")
 	if listenAddr == "" {

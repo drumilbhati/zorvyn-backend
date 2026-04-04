@@ -41,7 +41,18 @@ type UpdateTransactionRequest struct {
 	Description *string    `json:"description,omitempty"`
 }
 
-// CreateTransaction creates a new transaction (Analyst/Admin only)
+// CreateTransaction godoc
+// @Summary Create a new transaction
+// @Description Create a new transaction (admin only)
+// @Tags transactions
+// @Accept json
+// @Produce json
+// @Security Bearer
+// @Param request body CreateTransactionRequest true "Transaction details"
+// @Success 201 {object} model.Transaction
+// @Failure 400 {object} Response
+// @Failure 403 {object} Response
+// @Router /transactions [post]
 func (th *TransactionHandler) CreateTransaction(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -109,7 +120,16 @@ func (th *TransactionHandler) CreateTransaction(w http.ResponseWriter, r *http.R
 	})
 }
 
-// GetTransaction retrieves a transaction (owner or admin)
+// GetTransaction godoc
+// @Summary Get a transaction
+// @Description Get a specific transaction by ID (analyst/admin can view all)
+// @Tags transactions
+// @Security Bearer
+// @Param id path string true "Transaction ID"
+// @Success 200 {object} model.Transaction
+// @Failure 404 {object} Response
+// @Failure 403 {object} Response
+// @Router /transactions/{id} [get]
 func (th *TransactionHandler) GetTransaction(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -160,7 +180,17 @@ func (th *TransactionHandler) GetTransaction(w http.ResponseWriter, r *http.Requ
 	})
 }
 
-// ListUserTransactions lists all transactions for a user with pagination (analyst/admin)
+// ListUserTransactions godoc
+// @Summary List user transactions
+// @Description Get paginated list of user's transactions (admin/analyst can view all)
+// @Tags transactions
+// @Security Bearer
+// @Param userId path string true "User ID"
+// @Param limit query int false "Items per page (default 10, max 100)"
+// @Param offset query int false "Pagination offset (default 0)"
+// @Success 200 {object} PaginatedResponse
+// @Failure 403 {object} Response
+// @Router /users/{userId}/transactions [get]
 func (th *TransactionHandler) ListUserTransactions(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -225,7 +255,17 @@ func (th *TransactionHandler) ListUserTransactions(w http.ResponseWriter, r *htt
 	SuccessResponse(w, http.StatusOK, "transactions retrieved", NewPaginatedResponse(response, total, limit, offset))
 }
 
-// ListUserTransactionsByType filters transactions by type with pagination (analyst/admin)
+// ListUserTransactionsByType godoc
+// @Summary Filter transactions by type
+// @Description Get transactions filtered by type (Income/Expense)
+// @Tags transactions
+// @Security Bearer
+// @Param userId path string true "User ID"
+// @Param type path string true "Transaction type (Income or Expense)"
+// @Param limit query int false "Items per page"
+// @Param offset query int false "Pagination offset"
+// @Success 200 {object} PaginatedResponse
+// @Router /users/{userId}/transactions/type/{type} [get]
 func (th *TransactionHandler) ListUserTransactionsByType(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -296,7 +336,17 @@ func (th *TransactionHandler) ListUserTransactionsByType(w http.ResponseWriter, 
 	SuccessResponse(w, http.StatusOK, "transactions retrieved", NewPaginatedResponse(response, total, limit, offset))
 }
 
-// ListUserTransactionsByCategory filters transactions by category with pagination (analyst/admin)
+// ListUserTransactionsByCategory godoc
+// @Summary Filter transactions by category
+// @Description Get transactions filtered by category
+// @Tags transactions
+// @Security Bearer
+// @Param userId path string true "User ID"
+// @Param categoryId path string true "Category ID"
+// @Param limit query int false "Items per page"
+// @Param offset query int false "Pagination offset"
+// @Success 200 {object} PaginatedResponse
+// @Router /users/{userId}/transactions/category/{categoryId} [get]
 func (th *TransactionHandler) ListUserTransactionsByCategory(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -368,7 +418,18 @@ func (th *TransactionHandler) ListUserTransactionsByCategory(w http.ResponseWrit
 	SuccessResponse(w, http.StatusOK, "transactions retrieved", NewPaginatedResponse(response, total, limit, offset))
 }
 
-// ListUserTransactionsByDateRange filters transactions by date range with pagination (analyst/admin)
+// ListUserTransactionsByDateRange godoc
+// @Summary Filter transactions by date range
+// @Description Get transactions within a date range
+// @Tags transactions
+// @Security Bearer
+// @Param userId path string true "User ID"
+// @Param startDate query string true "Start date (RFC3339)"
+// @Param endDate query string true "End date (RFC3339)"
+// @Param limit query int false "Items per page"
+// @Param offset query int false "Pagination offset"
+// @Success 200 {object} PaginatedResponse
+// @Router /users/{userId}/transactions/range [get]
 func (th *TransactionHandler) ListUserTransactionsByDateRange(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -453,7 +514,19 @@ func (th *TransactionHandler) ListUserTransactionsByDateRange(w http.ResponseWri
 	SuccessResponse(w, http.StatusOK, "transactions retrieved", NewPaginatedResponse(response, total, limit, offset))
 }
 
-// UpdateTransaction updates a transaction (owner/analyst or admin)
+// UpdateTransaction godoc
+// @Summary Update a transaction
+// @Description Update transaction details (admin only)
+// @Tags transactions
+// @Accept json
+// @Produce json
+// @Security Bearer
+// @Param id path string true "Transaction ID"
+// @Param request body UpdateTransactionRequest true "Updated transaction details"
+// @Success 200 {object} model.Transaction
+// @Failure 400 {object} Response
+// @Failure 403 {object} Response
+// @Router /transactions/{id} [put]
 func (th *TransactionHandler) UpdateTransaction(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -525,7 +598,16 @@ func (th *TransactionHandler) UpdateTransaction(w http.ResponseWriter, r *http.R
 	})
 }
 
-// DeleteTransaction deletes a transaction (owner/analyst or admin)
+// DeleteTransaction godoc
+// @Summary Delete a transaction
+// @Description Delete a transaction by ID (admin only)
+// @Tags transactions
+// @Security Bearer
+// @Param id path string true "Transaction ID"
+// @Success 204
+// @Failure 403 {object} Response
+// @Failure 404 {object} Response
+// @Router /transactions/{id} [delete]
 func (th *TransactionHandler) DeleteTransaction(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
