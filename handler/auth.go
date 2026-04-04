@@ -47,7 +47,7 @@ type LoginResponse struct {
 func (ah *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
-log.Printf("[AUTH] Login attempt from IP: %s", r.RemoteAddr)
+	log.Printf("[AUTH] Login attempt from IP: %s", r.RemoteAddr)
 
 	var req LoginRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -111,8 +111,7 @@ log.Printf("[AUTH] Login attempt from IP: %s", r.RemoteAddr)
 		return
 	}
 
-	log.Printf("[AUTH] Login successful for user: %s (role: %s)", req.Username, user.Role)return
-	}
+	log.Printf("[AUTH] Login successful for user: %s (role: %s)", req.Username, user.Role)
 
 	response := LoginResponse{
 		Token:     tokenString,

@@ -55,13 +55,14 @@ func (uh *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 
 	auth := middleware.GetAuthContext(r)
-	ilog.Printf("[USER] CreateUser: Unauthorized request")
+	if auth == nil {
+		log.Printf("[USER] CreateUser: Unauthorized request")
 		ErrorResponse(w, http.StatusUnauthorized, "unauthorized")
 		return
 	}
 
 	if !auth.IsAdmin() {
-		log.Printf("[USER] CreateUser: Non-admin user %s attempted to create user", auth.UserID)
+		log.Printf("[USER] CreateUser: Non-admin user %s attempted to create user", auth.UserID.String()[:8])
 		ErrorResponse(w, http.StatusForbidden, "admin access required")
 		return
 	}
@@ -73,7 +74,7 @@ func (uh *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Printf("[USER] CreateUser: Admin %s creating user: %s (role: %s)", auth.UserID, req.Username, req.Role)
+	log.Printf("[USER] CreateUser: Admin %s creating user: %s (role: %s)", auth.UserID.String()[:8], req.Username, req.Role)
 
 	// Validate input
 	if req.Username == "" || req.Email == "" || req.Password == "" || req.Role == "" {
